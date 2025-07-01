@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      width: 320px;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+    }
+    
+    h3 {
+      margin: 0 0 20px 0;
+      color: #1a73e8;
+      font-size: 18px;
+      text-align: center;
+    }
+    
+    button {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      background-color: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background-color 0.2s;
+    }
+    
+    button:hover {
+      background-color: #1557b0;
+    }
+    
+    button:disabled {
+      background-color: #dadce0;
+      cursor: not-allowed;
+    }
+    
+    #status {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 13px;
+      min-height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .success {
+      background-color: #e8f5e8;
+      color: #137333;
+      border: 1px solid #ceead6;
+    }
+    
+    .error {
+      background-color: #fce8e6;
+      color: #d93025;
+      border: 1px solid #f9dedc;
+    }
+    
+    .loading {
+      background-color: #e3f2fd;
+      color: #1565c0;
+      border: 1px solid #bbdefb;
+    }
+    
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #1565c0;
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .info {
+      background-color: #f0f4ff;
+      color: #1a73e8;
+      border: 1px solid #d2e3fc;
+      font-size: 12px;
+      margin-top: 10px;
+      text-align: left;
+    }
+    
+    .warning {
+      background-color: #fef7e0;
+      color: #b06000;
+      border: 1px solid #fdd663;
+      font-size: 12px;
+      margin: 10px 0;
+      text-align: left;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h3>Gemini Chat Exporter</h3>
+  
+  <button id="exportCurrentBtn">Export Full Chat History</button>
+  <button id="exportBtn">Export All Chats</button>
+  
+  <div class="warning">
+    <strong>📄 ChatGPT Format:</strong><br>
+    Exports in ChatGPT format for BoltAI import. Auto-scrolls to load complete conversation. May take 30-60 seconds for long chats.
+  </div>
+  
+  <div id="status"></div>
+  
+  <div class="info" id="info">
+    <strong>Usage:</strong><br>
+    • Make sure you're on gemini.google.com<br>
+    • Full History: Exports current chat in ChatGPT format<br>
+    • All Chats: Exports multiple chats for BoltAI import
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
