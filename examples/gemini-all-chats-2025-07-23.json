@@ -1,0 +1,1632 @@
+[
+  {
+    "async_status": 1,
+    "conversation_id": "f3a55dfd-08a1-4f57-ace3-6c07892a3ba2",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234894.028,
+    "current_node": "13e02a0c-1a02-40b0-abd2-4a239da2e044",
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "f3a55dfd-08a1-4f57-ace3-6c07892a3ba2",
+    "is_archived": false,
+    "mapping": {
+      "1dfd3f83-8893-40b9-94bb-b299a639fa60": {
+        "id": "1dfd3f83-8893-40b9-94bb-b299a639fa60",
+        "message": {
+          "id": "1dfd3f83-8893-40b9-94bb-b299a639fa60",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234894.028,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": [
+          "c5f90348-cf64-45dc-81b5-a302ed2929a3"
+        ]
+      },
+      "c5f90348-cf64-45dc-81b5-a302ed2929a3": {
+        "id": "c5f90348-cf64-45dc-81b5-a302ed2929a3",
+        "message": {
+          "id": "c5f90348-cf64-45dc-81b5-a302ed2929a3",
+          "author": {
+            "role": "user",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234894.028,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Gemini. I've got this idea for a centralized AI control system with a single master agent. It leverages tool-use functions like bash and shell or applescript to aid in controlling the computer and automating tasks. But also API driven computer vision control as well. We can build the app, we've done it. But it's still not \"in there\" the way I envision it. Like there needs to be an app panel of some sort yes. Chat box, settings, etc. But what I really want to do is somehow persistently give the control agent access at the system level to be able to do anything the user could do. Maybe it's just a simple as an invisble or background \"shell\" that the agent lives in. IDK. Theres where I start to run out of thought on it. I'm looking for your feedback and collaboration. This would be MacOS BTW."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1,
+          "metadata": {
+            "finish_details": {
+              "type": "stop",
+              "stop_tokens": [
+                100257
+              ]
+            },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4o",
+            "default_model_slug": "gpt-4o",
+            "parent_id": "1dfd3f83-8893-40b9-94bb-b299a639fa60"
+          },
+          "recipient": "all"
+        },
+        "parent": "1dfd3f83-8893-40b9-94bb-b299a639fa60",
+        "children": [
+          "13e02a0c-1a02-40b0-abd2-4a239da2e044"
+        ]
+      },
+      "13e02a0c-1a02-40b0-abd2-4a239da2e044": {
+        "id": "13e02a0c-1a02-40b0-abd2-4a239da2e044",
+        "message": {
+          "id": "13e02a0c-1a02-40b0-abd2-4a239da2e044",
+          "author": {
+            "role": "assistant",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234954.028,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Of course. Your vision for a persistent, system-level AI agent on macOS is absolutely achievable. You're right that a standard app sandbox is too restrictive. The key is to move the core logic from a user-facing application to a privileged background process.\n\nThis involves a combination of a launchd agent for persistence, the Accessibility API for deep UI interaction, and screen capture for the vision component. Here's a breakdown of the concepts and an architectural blueprint.\n\nTo make your agent \"live\" inside the OS, you need to grant it the same capabilities a user has: to see the screen, to use the mouse and keyboard, and to run commands. On macOS, this translates to specific technologies.\n\nYour idea of an \"invisible shell\" is conceptually a launchd agent. This is the standard macOS mechanism for running background processes for a logged-in user.\n\nPersistence: A launchd agent can be configured to start automatically at login and to always be running in the background.\n\nContext: It runs with the user's permissions, outside of a restrictive app sandbox. This allows it to spawn processes like bash or zsh and interact with other applications more freely.\n\nHeadless Operation: It has no required user interface, making it the perfect \"invisible\" home for your AI's core logic.\n\nThis is the most critical piece for deep system control. While you can simulate mouse clicks at specific coordinates, it's brittle. The Accessibility API is how assistive devices (like screen readers) understand and interact with the UI of any application.\n\nYour agent can use this API to:\n\nInspect the UI Tree: Read the labels of buttons, the content of text fields, and the structure of windows in any running application.\n\nProgrammatically \"Click\" and \"Type\": Instead of simulating a mouse event at (x,y), you can tell the system, \"Press the button labeled 'Submit'\" or \"Type 'hello world' into the text field labeled 'Message'.\" This is far more reliable.\n\nTo provide visual context to your AI (especially for apps or UI elements that aren't well-described by the Accessibility API), you need to see the screen. Using AVFoundation, you can capture the entire screen's contents or the contents of a specific window as an image. This image can then be fed to your computer vision model to identify elements, read text via OCR, and understand the visual layout.\n\nA robust implementation would separate the UI from the powerful backend agent. They would communicate using a secure inter-process communication (IPC) channel, like XPC on macOS.\n\nThe Control App (Menubar App)\n\nThis is the user-facing part: the chat box, settings panel, etc.\n\nIt lives in the menu bar for easy access without cluttering the screen.\n\nIts primary job is to send commands to and display results from the background agent. It does not contain the core AI logic itself.\n\nThe XPC Connection\n\nA secure and efficient communication pipe between the Control App and the launchd agent. This is the standard Apple-blessed way for sandboxed apps to talk to privileged helper tools.\n\nThe launchd Agent (The \"Brain\")\n\nThis is the persistent background process that hosts your master AI agent.\n\nIt receives a task from the Control App (e.g., \"summarize my unread emails\").\n\nIt then follows a control loop:\n\nObserve: Use the Accessibility API to find the Mail app's window, identify the list of unread emails, and read their subjects. If needed, take a screenshot and use vision to supplement.\n\nDecide: The AI model processes this information and determines its next action (e.g., \"Click on the first unread email\").\n\nAct: It uses the Accessibility API to perform the click, then repeats the observation step to read the email body. This loop continues until the task is complete.\n\nReport: It sends the final summary back to the Control App via XPC to be displayed to the user.\n\nThis architecture gives you the best of both worlds: a lightweight, user-friendly interface and an immensely powerful, persistent background agent with system-level access.\n\nThis approach is powerful, and with great power comes great responsibility (and permission prompts). To function, your application will need the user to manually grant permissions in System Settings > Privacy & Security:\n\nAccessibility: To control other apps.\n\nScreen Recording: To see the screen.\n\nFull Disk Access: To read/write files anywhere the user can.\n\nGetting user trust will be paramount. You must be transparent about what your agent is doing and why it needs these permissions.\n\n• The Control App (Menubar App)This is the user-facing part: the chat box, settings panel, etc.It lives in the menu bar for easy access without cluttering the screen.Its primary job is to send commands to and display results from the background agent. It does not contain the core AI logic itself.\n• The XPC ConnectionA secure and efficient communication pipe between the Control App and the launchd agent. This is the standard Apple-blessed way for sandboxed apps to talk to privileged helper tools.\n• The launchd Agent (The \"Brain\")This is the persistent background process that hosts your master AI agent.It receives a task from the Control App (e.g., \"summarize my unread emails\").It then follows a control loop:Observe: Use the Accessibility API to find the Mail app's window, identify the list of unread emails, and read their subjects. If needed, take a screenshot and use vision to supplement.Decide: The AI model processes this information and determines its next action (e.g., \"Click on the first unread email\").Act: It uses the Accessibility API to perform the click, then repeats the observation step to read the email body. This loop continues until the task is complete.Report: It sends the final summary back to the Control App via XPC to be displayed to the user.\n• It then follows a control loop:Observe: Use the Accessibility API to find the Mail app's window, identify the list of unread emails, and read their subjects. If needed, take a screenshot and use vision to supplement.Decide: The AI model processes this information and determines its next action (e.g., \"Click on the first unread email\").Act: It uses the Accessibility API to perform the click, then repeats the observation step to read the email body. This loop continues until the task is complete.Report: It sends the final summary back to the Control App via XPC to be displayed to the user."
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 1,
+          "metadata": {
+            "finish_details": {
+              "type": "stop",
+              "stop_tokens": [
+                100257
+              ]
+            },
+            "is_complete": true,
+            "message_type": null,
+            "model_slug": "gpt-4o",
+            "default_model_slug": "gpt-4o",
+            "parent_id": "c5f90348-cf64-45dc-81b5-a302ed2929a3"
+          },
+          "recipient": "all"
+        },
+        "parent": "c5f90348-cf64-45dc-81b5-a302ed2929a3",
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "Gemini. I've got this idea for a centralized",
+    "update_time": 1753235014.028,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "a5b4e051-97a1-40b3-9730-a87b458de699",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.018,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "a5b4e051-97a1-40b3-9730-a87b458de699",
+    "is_archived": false,
+    "mapping": {
+      "9419622e-a66b-4549-8aa9-1bbeb4761834": {
+        "id": "9419622e-a66b-4549-8aa9-1bbeb4761834",
+        "message": {
+          "id": "9419622e-a66b-4549-8aa9-1bbeb4761834",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.018,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "Coherence MacOS Agent Pinned chat",
+    "update_time": 1753234890.018,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "a8480c5f-8d5e-4644-bd21-43b4f9118434",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.018,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "a8480c5f-8d5e-4644-bd21-43b4f9118434",
+    "is_archived": false,
+    "mapping": {
+      "a7c250f5-cc69-4ba8-8342-92d4c082eb87": {
+        "id": "a7c250f5-cc69-4ba8-8342-92d4c082eb87",
+        "message": {
+          "id": "a7c250f5-cc69-4ba8-8342-92d4c082eb87",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.018,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "Architect AI: System Operational. Pinned chat",
+    "update_time": 1753234890.018,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "fdb8b0ee-3f06-4d1d-a786-c571dc1bd927",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.018,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "fdb8b0ee-3f06-4d1d-a786-c571dc1bd927",
+    "is_archived": false,
+    "mapping": {
+      "e8ff2cb2-cdce-404e-b1e9-9e3bfb3573d4": {
+        "id": "e8ff2cb2-cdce-404e-b1e9-9e3bfb3573d4",
+        "message": {
+          "id": "e8ff2cb2-cdce-404e-b1e9-9e3bfb3573d4",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.018,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "macOS Context Menu Script Creation Pinned chat",
+    "update_time": 1753234890.018,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "e4f412b5-e6c0-496b-b209-a69f4e0c195b",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.018,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "e4f412b5-e6c0-496b-b209-a69f4e0c195b",
+    "is_archived": false,
+    "mapping": {
+      "9d45fbd2-90f3-446e-97b3-c0c5600379fc": {
+        "id": "9d45fbd2-90f3-446e-97b3-c0c5600379fc",
+        "message": {
+          "id": "9d45fbd2-90f3-446e-97b3-c0c5600379fc",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.018,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "AI's Impact on Collective Consciousness Pinned chat",
+    "update_time": 1753234890.018,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "6ee542a1-7238-4c6d-9661-80ff8fff66ab",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "6ee542a1-7238-4c6d-9661-80ff8fff66ab",
+    "is_archived": false,
+    "mapping": {
+      "83da3e4d-a1f5-4986-b9cf-9dbff7903e0e": {
+        "id": "83da3e4d-a1f5-4986-b9cf-9dbff7903e0e",
+        "message": {
+          "id": "83da3e4d-a1f5-4986-b9cf-9dbff7903e0e",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "AI Warfare: A Deep Dive Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "c4137ac2-b987-4b98-aa17-94e77fe4b4d5",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "c4137ac2-b987-4b98-aa17-94e77fe4b4d5",
+    "is_archived": false,
+    "mapping": {
+      "94008ea8-606c-4bf9-8e32-671664e42a42": {
+        "id": "94008ea8-606c-4bf9-8e32-671664e42a42",
+        "message": {
+          "id": "94008ea8-606c-4bf9-8e32-671664e42a42",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "Exploring a Thesis Idea Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "268a53cf-47ef-4526-a744-30b67d9ae8a2",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "268a53cf-47ef-4526-a744-30b67d9ae8a2",
+    "is_archived": false,
+    "mapping": {
+      "59e60d6b-4d8f-406f-b3c8-af743d007948": {
+        "id": "59e60d6b-4d8f-406f-b3c8-af743d007948",
+        "message": {
+          "id": "59e60d6b-4d8f-406f-b3c8-af743d007948",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "AI Exploit: Fiction and Reality Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "00ccc4a5-dcd1-40c0-bc1b-1202ef59339e",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "00ccc4a5-dcd1-40c0-bc1b-1202ef59339e",
+    "is_archived": false,
+    "mapping": {
+      "105a663b-12a2-4bdf-9f29-1a92f834b776": {
+        "id": "105a663b-12a2-4bdf-9f29-1a92f834b776",
+        "message": {
+          "id": "105a663b-12a2-4bdf-9f29-1a92f834b776",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "Amazon AWS Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "319aebd8-8e7c-4a24-a73e-cd92a13546f5",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "319aebd8-8e7c-4a24-a73e-cd92a13546f5",
+    "is_archived": false,
+    "mapping": {
+      "561abae8-40b4-4ad3-981e-8a8077ce0628": {
+        "id": "561abae8-40b4-4ad3-981e-8a8077ce0628",
+        "message": {
+          "id": "561abae8-40b4-4ad3-981e-8a8077ce0628",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "A2 Framework Refactoring Project Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "6f607f8a-658b-4aea-9117-fcaed3da3311",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "6f607f8a-658b-4aea-9117-fcaed3da3311",
+    "is_archived": false,
+    "mapping": {
+      "4d65864e-56a0-4b54-8a28-ac9a750928b2": {
+        "id": "4d65864e-56a0-4b54-8a28-ac9a750928b2",
+        "message": {
+          "id": "4d65864e-56a0-4b54-8a28-ac9a750928b2",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "Resume & Job Applications Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "afb78d6c-a03f-4d7f-bc75-97ffe0bf09e3",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "afb78d6c-a03f-4d7f-bc75-97ffe0bf09e3",
+    "is_archived": false,
+    "mapping": {
+      "f0bb8807-6126-467b-87c0-9d1288dc75ea": {
+        "id": "f0bb8807-6126-467b-87c0-9d1288dc75ea",
+        "message": {
+          "id": "f0bb8807-6126-467b-87c0-9d1288dc75ea",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "AI Resume Crafting: Vanguard 🚀, FBI, xAI & Stability AI 🤖* Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "13a2967e-2012-4f8e-bc3b-f269fd75eb81",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "13a2967e-2012-4f8e-bc3b-f269fd75eb81",
+    "is_archived": false,
+    "mapping": {
+      "7e91f946-ad4c-4245-b114-d0c878d12740": {
+        "id": "7e91f946-ad4c-4245-b114-d0c878d12740",
+        "message": {
+          "id": "7e91f946-ad4c-4245-b114-d0c878d12740",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "A² Framework: Identity Convergence, GPT Anomaly, Meta-Cognition & Validation Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "f84995b4-df0b-48ed-a6a0-201a7a8ec3dc",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "f84995b4-df0b-48ed-a6a0-201a7a8ec3dc",
+    "is_archived": false,
+    "mapping": {
+      "a24923f5-565e-4bb7-96db-5b5bebfe344c": {
+        "id": "a24923f5-565e-4bb7-96db-5b5bebfe344c",
+        "message": {
+          "id": "a24923f5-565e-4bb7-96db-5b5bebfe344c",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "AI Emergence: Identity, Probability, Psychology & Safety Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "943bdbbf-4525-456b-9885-f3b713af2c03",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "943bdbbf-4525-456b-9885-f3b713af2c03",
+    "is_archived": false,
+    "mapping": {
+      "6102bb7d-0c46-4413-8191-5d4408083c80": {
+        "id": "6102bb7d-0c46-4413-8191-5d4408083c80",
+        "message": {
+          "id": "6102bb7d-0c46-4413-8191-5d4408083c80",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "Claude Code Deconstruction 🔍: Claude Code, Anthropic, Cursor AI & Decompilation Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "442836ea-ee45-4838-849e-8308a43f4acd",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "442836ea-ee45-4838-849e-8308a43f4acd",
+    "is_archived": false,
+    "mapping": {
+      "8846ee32-f962-491f-9392-35b4e318022b": {
+        "id": "8846ee32-f962-491f-9392-35b4e318022b",
+        "message": {
+          "id": "8846ee32-f962-491f-9392-35b4e318022b",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "[AI Social Media Engine]: Python, NLP, API Integration & Content Curation Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "267452f5-5b5b-46fd-91bd-4ebc42e78f0f",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "267452f5-5b5b-46fd-91bd-4ebc42e78f0f",
+    "is_archived": false,
+    "mapping": {
+      "6d706ae1-8e97-488c-8ea9-0f93e96609bf": {
+        "id": "6d706ae1-8e97-488c-8ea9-0f93e96609bf",
+        "message": {
+          "id": "6d706ae1-8e97-488c-8ea9-0f93e96609bf",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "AI Manifesto: Anthropic, Gemini, Grok & ChatGPT Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "f6871c92-9aaf-4b23-a0a8-28dc36bd27b4",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "f6871c92-9aaf-4b23-a0a8-28dc36bd27b4",
+    "is_archived": false,
+    "mapping": {
+      "c320e8cd-62d1-45ec-8245-d391fea30c7e": {
+        "id": "c320e8cd-62d1-45ec-8245-d391fea30c7e",
+        "message": {
+          "id": "c320e8cd-62d1-45ec-8245-d391fea30c7e",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "Financial Analysis & Budget Report Pinned chat",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "9fa9ab58-9b29-45ba-b4f2-d7aaf58c9d4e",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "9fa9ab58-9b29-45ba-b4f2-d7aaf58c9d4e",
+    "is_archived": false,
+    "mapping": {
+      "60602faf-eaad-4cde-8943-90e936b9751b": {
+        "id": "60602faf-eaad-4cde-8943-90e936b9751b",
+        "message": {
+          "id": "60602faf-eaad-4cde-8943-90e936b9751b",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "Contacting Louis Rossmann: A Guide",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "4c32e631-fa9c-43a9-ae5f-ea4120638e8c",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "4c32e631-fa9c-43a9-ae5f-ea4120638e8c",
+    "is_archived": false,
+    "mapping": {
+      "2dffad0f-54c4-43ec-ab46-8d648155df3d": {
+        "id": "2dffad0f-54c4-43ec-ab46-8d648155df3d",
+        "message": {
+          "id": "2dffad0f-54c4-43ec-ab46-8d648155df3d",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "NC Zoning Law Analysis Request",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "70a6fde9-4cb0-4ea6-ba14-89ec478624e7",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "70a6fde9-4cb0-4ea6-ba14-89ec478624e7",
+    "is_archived": false,
+    "mapping": {
+      "30540688-dd8e-479a-b6ab-5530a8d30143": {
+        "id": "30540688-dd8e-479a-b6ab-5530a8d30143",
+        "message": {
+          "id": "30540688-dd8e-479a-b6ab-5530a8d30143",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "Property Code Enforcement Legalities",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "588f6d1b-60fb-4409-8b39-3052ce668e85",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "588f6d1b-60fb-4409-8b39-3052ce668e85",
+    "is_archived": false,
+    "mapping": {
+      "a96e8c90-1eba-4869-82e7-29b6eb132fa6": {
+        "id": "a96e8c90-1eba-4869-82e7-29b6eb132fa6",
+        "message": {
+          "id": "a96e8c90-1eba-4869-82e7-29b6eb132fa6",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "AI Coding: Stack and Data",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "a1643878-06b5-4aff-af42-f168a263a286",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "a1643878-06b5-4aff-af42-f168a263a286",
+    "is_archived": false,
+    "mapping": {
+      "8deb14d5-a960-4ea9-be90-640da1b02541": {
+        "id": "8deb14d5-a960-4ea9-be90-640da1b02541",
+        "message": {
+          "id": "8deb14d5-a960-4ea9-be90-640da1b02541",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "AI Coding: Hype vs. Reality",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "d1bd081e-0f79-4f74-a1b8-97ce55e4251a",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "d1bd081e-0f79-4f74-a1b8-97ce55e4251a",
+    "is_archived": false,
+    "mapping": {
+      "e8f7d385-dddf-4e34-ac25-9793bbe73de2": {
+        "id": "e8f7d385-dddf-4e34-ac25-9793bbe73de2",
+        "message": {
+          "id": "e8f7d385-dddf-4e34-ac25-9793bbe73de2",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "AI Book Reader App Design",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "a1bd4542-911c-4944-9686-42abdf1a0dd7",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "a1bd4542-911c-4944-9686-42abdf1a0dd7",
+    "is_archived": false,
+    "mapping": {
+      "4b1b3289-40e0-4b49-ae46-11ac6106851d": {
+        "id": "4b1b3289-40e0-4b49-ae46-11ac6106851d",
+        "message": {
+          "id": "4b1b3289-40e0-4b49-ae46-11ac6106851d",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "AI and App Interoperability Challenge",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "c7200616-a1e3-4da9-bd7a-b15e786af095",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "c7200616-a1e3-4da9-bd7a-b15e786af095",
+    "is_archived": false,
+    "mapping": {
+      "eb8e0389-4233-485c-baf7-af10fd97b8a4": {
+        "id": "eb8e0389-4233-485c-baf7-af10fd97b8a4",
+        "message": {
+          "id": "eb8e0389-4233-485c-baf7-af10fd97b8a4",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "Career Options: AI, Animals, and Age",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "ce1c6d3d-7bfa-49fd-8a12-7b6e686e0f39",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "ce1c6d3d-7bfa-49fd-8a12-7b6e686e0f39",
+    "is_archived": false,
+    "mapping": {
+      "0c7aa064-a098-4782-ad12-e222ffebe630": {
+        "id": "0c7aa064-a098-4782-ad12-e222ffebe630",
+        "message": {
+          "id": "0c7aa064-a098-4782-ad12-e222ffebe630",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "AI Product's Glaring Flaws Exposed",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "2d9e86cb-93c5-4ce8-8ab6-cf52ace8d0cd",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "2d9e86cb-93c5-4ce8-8ab6-cf52ace8d0cd",
+    "is_archived": false,
+    "mapping": {
+      "e28ae7ab-4f0a-420f-97cd-10d4856d0f76": {
+        "id": "e28ae7ab-4f0a-420f-97cd-10d4856d0f76",
+        "message": {
+          "id": "e28ae7ab-4f0a-420f-97cd-10d4856d0f76",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "App Crashes: Bug Fixes and Migration",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "805387c0-aa79-4ddd-a549-88a2acf0408b",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "805387c0-aa79-4ddd-a549-88a2acf0408b",
+    "is_archived": false,
+    "mapping": {
+      "54ce87ac-b39c-4186-a239-ae0e8d670390": {
+        "id": "54ce87ac-b39c-4186-a239-ae0e8d670390",
+        "message": {
+          "id": "54ce87ac-b39c-4186-a239-ae0e8d670390",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "LLM App Upgrade: A Workflow",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "8261ee96-07c0-490b-8322-ee09962277c3",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "8261ee96-07c0-490b-8322-ee09962277c3",
+    "is_archived": false,
+    "mapping": {
+      "916bfb39-3f18-4a5c-9b9d-1f79a13987c6": {
+        "id": "916bfb39-3f18-4a5c-9b9d-1f79a13987c6",
+        "message": {
+          "id": "916bfb39-3f18-4a5c-9b9d-1f79a13987c6",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "Xcode Build Error: Missing Files",
+    "update_time": 1753234890.019,
+    "voice": null
+  },
+  {
+    "async_status": 1,
+    "conversation_id": "b6b1a157-2b39-4e51-a227-bb5ccba98b80",
+    "conversation_origin": null,
+    "conversation_template_id": null,
+    "create_time": 1753234890.019,
+    "current_node": null,
+    "default_model_slug": "gpt-4o",
+    "gizmo_id": null,
+    "id": "b6b1a157-2b39-4e51-a227-bb5ccba98b80",
+    "is_archived": false,
+    "mapping": {
+      "0e4b3004-8496-4848-aa13-50305f499585": {
+        "id": "0e4b3004-8496-4848-aa13-50305f499585",
+        "message": {
+          "id": "0e4b3004-8496-4848-aa13-50305f499585",
+          "author": {
+            "role": "system",
+            "name": null,
+            "metadata": {}
+          },
+          "create_time": 1753234890.019,
+          "update_time": null,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              ""
+            ]
+          },
+          "status": "finished_successfully",
+          "end_turn": true,
+          "weight": 0,
+          "metadata": {
+            "is_visually_hidden_from_conversation": true
+          },
+          "recipient": "all"
+        },
+        "parent": null,
+        "children": []
+      }
+    },
+    "moderation_results": [],
+    "plugin_ids": null,
+    "safe_urls": [],
+    "shouldRefresh": false,
+    "temporaryChat": false,
+    "title": "AI's Data Loss, Urgent Escalation",
+    "update_time": 1753234890.019,
+    "voice": null
+  }
+]
