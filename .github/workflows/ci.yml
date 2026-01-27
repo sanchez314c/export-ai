@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Validate manifest.json
+        run: |
+          # Check if manifest.json exists
+          if [ ! -f "ai-chat-exporter_v0.0.2/manifest.json" ]; then
+            echo "Error: manifest.json not found"
+            exit 1
+          fi
+          echo "manifest.json found"
+
+      - name: Check documentation
+        run: |
+          # Ensure README exists
+          if [ ! -f "README.md" ]; then
+            echo "Error: README.md not found"
+            exit 1
+          fi
+          # Check version docs
+          for ver in ai-chat-exporter_v*/; do
+            if [ -f "$ver/README.md" ]; then
+              echo "✓ $ver/README.md exists"
+            fi
+          done
+
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Build extension (Ubuntu/macOS)
+        if: runner.os != 'Windows'
+        run: |
+          cd ai-chat-exporter_v0.0.2
+          bash scripts/build.sh
+
+      - name: Build extension (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          cd ai-chat-exporter_v0.0.2
+          scripts\build.bat
