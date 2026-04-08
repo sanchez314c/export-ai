@@ -1,0 +1,35 @@
+# Auto detect text files
+* text=auto
+
+# These files are text and should be normalized
+*.c text=auto
+*.h text=auto
+*.java text=auto
+*.js text=auto
+*.ts text=auto
+*.tsx text=auto
+*.jsx text=auto
+*.py text=auto
+*.json text=auto
+*.md text=auto
+*.yml text=auto
+*.yaml text=auto
+*.sh text=auto eol=lf
+*.html text=auto
+*.css text=auto
+
+# These files are binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.icns binary
+*.pdf binary
+*.zip binary
+*.gz binary
+*.tar binary
+*.bz2 binary
+
+# Normalize line endings for text files
+* text=auto eol=lf
