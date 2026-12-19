@@ -83,3 +83,5 @@ archive/
 # === Project Specific ===
 # Legacy versions (ignore entire folder)
 legacy/
+.env.*
+!.env.example

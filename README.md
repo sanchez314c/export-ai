@@ -1,3 +1,6 @@
+> **IN PROGRESS. USE AT YOUR OWN RISK.**
+> This project is unfinished and changes without notice.
+
 # Gemini Chat Exporter
 
 A Chrome extension that exports your Google Gemini conversations to JSON. The exported data uses ChatGPT's conversation format, making it compatible with tools like BoltAI and other apps that import ChatGPT exports.
